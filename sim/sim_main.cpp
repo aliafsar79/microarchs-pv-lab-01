@@ -54,13 +54,24 @@ int main(int argc, char** argv) {
         dut->eval();
         tfp->dump(time++);
 
-        // 2. Account for completions, newly accepted credits, and conservation bounds
+        // 2. Account for completions & newly accepted credits
         completions += due_now;
         if (dut->accepted_pulse) {
             accepted++;
             inflight_rem.push_back(COMPLETION_LATENCY);
         }
 
+        // Debug print for the first 15 cycles
+        if (c < 15) {
+            std::printf("c=%2d | credits_out=%u | acc=%d | done=%d | inflight=%zu\n",
+                        c,
+                        static_cast<unsigned>(dut->credits_out),
+                        dut->accepted_pulse,
+                        dut->done_pulse,
+                        inflight_rem.size());
+        }
+
+        // 3. Conservation bounds & minimum credit tracking
         const unsigned cur_credits = static_cast<unsigned>(dut->credits_out);
         assert(cur_credits <= MAX_CREDITS && "credits_out exceeded MAX_CREDITS");
         if (cur_credits < min_credits) {
