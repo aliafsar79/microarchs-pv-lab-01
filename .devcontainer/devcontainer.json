@@ -1,0 +1,13 @@
+{
+  "name": "MicroArchs PV Lab (Verilator + Surfer)",
+  "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y verilator",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "surfer-project.surfer",
+        "mshr-h.veriloghdl"
+      ]
+    }
+  }
+}
