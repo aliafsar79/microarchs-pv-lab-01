@@ -1,0 +1,29 @@
+name: PV Lab 01 Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  perf-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Verilator
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+      - name: Build and run credit_gate
+        run: make run | tee sim.log
+      - name: Assert throughput recovery
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          log = pathlib.Path("sim.log").read_text()
+          m = re.search(r"=\s*([0-9.]+)", log)
+          assert m, f"Could not parse throughput from log:\n{log}"
+          ratio = float(m.group(1))
+          print(f"Parsed throughput proxy: {ratio}")
+          assert ratio >= 0.90, f"Throughput too low ({ratio}); check for bubble/credit stall."
+          EOF
